@@ -1,0 +1,1317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Semantic HTML Garden</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #2d5a27;
+            --primary-light: #4a8c3f;
+            --primary-dark: #1e3d1a;
+            --accent: #f4a261;
+            --accent-light: #f7c59f;
+            --bg: #f0f7ed;
+            --code-bg: #1e1e1e;
+            --code-text: #d4d4d4;
+            --success: #4caf50;
+            --error: #e74c3c;
+            --white: #ffffff;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--bg);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .game-header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+            color: var(--white);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+        }
+
+        .game-header h1 {
+            font-size: 1.8rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .game-header h1::before {
+            content: "🌱";
+        }
+
+        .level-indicator {
+            background: var(--accent);
+            color: var(--primary-dark);
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-weight: bold;
+        }
+
+        .main-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            padding: 2rem;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .panel {
+            background: var(--white);
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .panel-header {
+            background: var(--primary);
+            color: var(--white);
+            padding: 1rem 1.5rem;
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+
+        .panel-content {
+            padding: 1.5rem;
+        }
+
+        .preview-panel .panel-content {
+            min-height: 300px;
+            background: #fafafa;
+            border: 2px dashed #ddd;
+            border-radius: 8px;
+            margin: 1rem;
+            padding: 1rem;
+        }
+
+        .preview-element {
+            border: 2px solid var(--primary-light);
+            border-radius: 6px;
+            margin: 0.5rem 0;
+            padding: 0.75rem;
+            background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%);
+            position: relative;
+        }
+
+        .preview-element::before {
+            content: attr(data-tag);
+            position: absolute;
+            top: -10px;
+            left: 10px;
+            background: var(--primary);
+            color: white;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-family: monospace;
+        }
+
+        .preview-element.unknown::before {
+            content: "???";
+            background: var(--accent);
+        }
+
+        .preview-element.unknown {
+            border-color: var(--accent);
+            background: linear-gradient(135deg, #fff3e0 0%, #ffe0b2 100%);
+        }
+
+        .code-editor {
+            background: var(--code-bg);
+            border-radius: 8px;
+            padding: 1rem;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 0.95rem;
+            line-height: 1.6;
+            color: var(--code-text);
+            min-height: 250px;
+            overflow-x: auto;
+        }
+
+        .code-line {
+            display: flex;
+            align-items: center;
+            white-space: pre;
+        }
+
+        .code-line .line-number {
+            color: #6a737d;
+            min-width: 30px;
+            user-select: none;
+        }
+
+        .code-input {
+            background: #2d2d2d;
+            border: 2px solid #4a4a4a;
+            color: #9cdcfe;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-family: inherit;
+            font-size: inherit;
+            width: auto;
+            min-width: 80px;
+        }
+
+        .code-input:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 2px rgba(244, 162, 97, 0.3);
+        }
+
+        .code-input.correct {
+            border-color: var(--success);
+            background: rgba(76, 175, 80, 0.2);
+        }
+
+        .code-input.incorrect {
+            border-color: var(--error);
+            background: rgba(231, 76, 60, 0.2);
+        }
+
+        .tag-open { color: #808080; }
+        .tag-name { color: #569cd6; }
+        .tag-close { color: #808080; }
+        .attr-name { color: #9cdcfe; }
+        .attr-value { color: #ce9178; }
+        .content { color: #d4d4d4; }
+        .comment { color: #6a9955; }
+
+        .instruction-box {
+            background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+            border-left: 4px solid #2196f3;
+            padding: 1rem 1.5rem;
+            margin-bottom: 1rem;
+            border-radius: 0 8px 8px 0;
+        }
+
+        .instruction-box h3 {
+            color: #1565c0;
+            margin-bottom: 0.5rem;
+        }
+
+        .instruction-box p {
+            color: #333;
+            line-height: 1.5;
+        }
+
+        .hint-box {
+            background: linear-gradient(135deg, #fff8e1 0%, #ffecb3 100%);
+            border-left: 4px solid var(--accent);
+            padding: 1rem 1.5rem;
+            margin-top: 1rem;
+            border-radius: 0 8px 8px 0;
+            display: none;
+        }
+
+        .hint-box.visible {
+            display: block;
+        }
+
+        .hint-box h4 {
+            color: #e65100;
+            margin-bottom: 0.5rem;
+        }
+
+        .button-row {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #757575 0%, #9e9e9e 100%);
+            color: white;
+        }
+
+        .btn-hint {
+            background: linear-gradient(135deg, var(--accent) 0%, var(--accent-light) 100%);
+            color: var(--primary-dark);
+        }
+
+        .level-nav {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+            padding: 1rem 2rem;
+            background: var(--white);
+            justify-content: center;
+            border-bottom: 2px solid #eee;
+        }
+
+        .level-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border: 2px solid var(--primary);
+            background: white;
+            color: var(--primary);
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .level-btn:hover {
+            background: var(--primary-light);
+            color: white;
+        }
+
+        .level-btn.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        .level-btn.completed {
+            background: var(--success);
+            border-color: var(--success);
+            color: white;
+        }
+
+        .success-message {
+            background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%);
+            border: 2px solid var(--success);
+            border-radius: 8px;
+            padding: 1.5rem;
+            text-align: center;
+            margin-top: 1rem;
+            display: none;
+        }
+
+        .success-message.visible {
+            display: block;
+            animation: celebrate 0.5s ease;
+        }
+
+        @keyframes celebrate {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+        }
+
+        .success-message h3 {
+            color: var(--success);
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .tag-reference {
+            background: #f5f5f5;
+            border-radius: 8px;
+            padding: 1rem;
+            margin-top: 1rem;
+        }
+
+        .tag-reference h4 {
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .tag-reference code {
+            background: var(--code-bg);
+            color: #569cd6;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 0.9rem;
+        }
+
+        .progress-bar {
+            height: 4px;
+            background: #e0e0e0;
+            border-radius: 2px;
+            overflow: hidden;
+            margin-top: 0.5rem;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--success) 0%, #81c784 100%);
+            transition: width 0.3s ease;
+        }
+
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.7);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal-overlay.visible {
+            display: flex;
+        }
+
+        .modal {
+            background: white;
+            border-radius: 16px;
+            padding: 2rem;
+            max-width: 500px;
+            text-align: center;
+            animation: modalPop 0.3s ease;
+        }
+
+        @keyframes modalPop {
+            0% { transform: scale(0.8); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .modal h2 {
+            color: var(--primary);
+            margin-bottom: 1rem;
+        }
+
+        .modal p {
+            margin-bottom: 1.5rem;
+            line-height: 1.6;
+        }
+
+        .trophy {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+        }
+
+        @media (max-width: 900px) {
+            .main-container {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="game-header">
+        <h1>Semantic HTML Garden</h1>
+        <div class="level-indicator">
+            Level <span id="currentLevel">1</span> of <span id="totalLevels">12</span>
+        </div>
+    </header>
+
+    <nav class="level-nav" id="levelNav"></nav>
+
+    <main class="main-container">
+        <section class="panel preview-panel">
+            <div class="panel-header">Preview - What it should represent</div>
+            <div class="panel-content" id="previewArea"></div>
+        </section>
+
+        <section class="panel code-panel">
+            <div class="panel-header">Your Code</div>
+            <div class="panel-content">
+                <div class="instruction-box">
+                    <h3 id="instructionTitle">Welcome!</h3>
+                    <p id="instructionText">Fill in the correct semantic HTML tags to complete the markup.</p>
+                </div>
+
+                <div class="code-editor" id="codeEditor"></div>
+
+                <div class="hint-box" id="hintBox">
+                    <h4>Hint</h4>
+                    <p id="hintText"></p>
+                </div>
+
+                <div class="success-message" id="successMessage">
+                    <h3>Excellent!</h3>
+                    <p id="successText">You've mastered this semantic element!</p>
+                </div>
+
+                <div class="button-row">
+                    <button class="btn btn-primary" id="checkBtn" onclick="checkAnswer()">Check Answer</button>
+                    <button class="btn btn-hint" onclick="showHint()">Show Hint</button>
+                    <button class="btn btn-secondary" onclick="resetLevel()">Reset</button>
+                    <button class="btn btn-primary" id="nextBtn" onclick="nextLevel()" style="display:none;">Next Level</button>
+                </div>
+
+                <div class="tag-reference" id="tagReference">
+                    <h4>Useful Tags</h4>
+                    <p id="tagList"></p>
+                </div>
+
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <div class="modal-overlay" id="completionModal">
+        <div class="modal">
+            <div class="trophy">🏆</div>
+            <h2>Congratulations!</h2>
+            <p>You've completed all levels and mastered semantic HTML! Your web pages will now be more accessible, SEO-friendly, and meaningful.</p>
+            <button class="btn btn-primary" onclick="restartGame()">Play Again</button>
+        </div>
+    </div>
+
+    <script>
+        const levels = [
+            {
+                id: 1,
+                title: "The Header Element",
+                instruction: "The <code>&lt;header&gt;</code> element represents introductory content, typically containing navigation or branding. Use it for the top section of a page or article.",
+                preview: `
+                    <div class="preview-element unknown" data-tag="???">
+                        <strong>My Website</strong>
+                        <span style="float:right;">Home | About | Contact</span>
+                    </div>
+                    <div class="preview-element" data-tag="main">
+                        <p>Welcome to my website content...</p>
+                    </div>
+                `,
+                code: [
+                    { text: '<', type: 'tag-open' },
+                    { input: true, answer: 'header', id: 'tag1' },
+                    { text: '>', type: 'tag-close' },
+                    { text: '\n  ', type: 'content' },
+                    { text: '<', type: 'tag-open' },
+                    { text: 'h1', type: 'tag-name' },
+                    { text: '>', type: 'tag-close' },
+                    { text: 'My Website', type: 'content' },
+                    { text: '</', type: 'tag-open' },
+                    { text: 'h1', type: 'tag-name' },
+                    { text: '>', type: 'tag-close' },
+                    { text: '\n  ', type: 'content' },
+                    { text: '<', type: 'tag-open' },
+                    { text: 'nav', type: 'tag-name' },
+                    { text: '>', type: 'tag-close' },
+                    { text: '...', type: 'content' },
+                    { text: '</', type: 'tag-open' },
+                    { text: 'nav', type: 'tag-name' },
+                    { text: '>', type: 'tag-close' },
+                    { text: '\n', type: 'content' },
+                    { text: '</', type: 'tag-open' },
+                    { input: true, answer: 'header', id: 'tag2' },
+                    { text: '>', type: 'tag-close' }
+                ],
+                hint: "This element goes at the top of pages and contains site branding and navigation. It starts with 'h' and is 6 letters long.",
+                success: "The <header> element is perfect for page or section introductions!",
+                tags: ["header", "main", "footer", "nav"]
+            },
+            {
+                id: 2,
+                title: "Navigation",
+                instruction: "The <code>&lt;nav&gt;</code> element represents a section with navigation links. Use it for menus, tables of contents, or any major navigation block.",
+                preview: `
+                    <div class="preview-element" data-tag="header">
+                        <strong>Site Title</strong>
+                        <div class="preview-element unknown" data-tag="???">
+                            <a href="#">Home</a> |
+                            <a href="#">Products</a> |
+                            <a href="#">Contact</a>
+                        </div>
+                    </div>
+                `,
+                code: [
+                    { text: '<', type: 'tag-open' },
+                    { text: 'header', type: 'tag-name' },
+                    { text: '>', type: 'tag-close' },
+                    { text: '\n  ', type: 'content' },
+                    { text: '<', type: 'tag-open' },
+                    { text: 'h1', type: 'tag-name' },
+                    { text: '>', type: 'tag-close' },
+                    { text: 'Site Title', type: 'content' },
+                    { text: '</', type: 'tag-open' },
+                    { text: 'h1', type: 'tag-name' },
+                    { text: '>', type: 'tag-close' },
+                    { text: '\n  ', type: 'content' },
+                    { text: '<', type: 'tag-open' },
+                    { input: true, answer: 'nav', id: 'tag1' },
+                    { text: '>', type: 'tag-close' },
+                    { text: '\n    ', type: 'content' },
+                    { text: '<', type: 'tag-open' },
+                    { text: 'a', type: 'tag-name' },
+                    { text: ' ', type: 'content' },
+                    { text: 'href', type: 'attr-name' },
+                    { text: '=', type: 'content' },
+                    { text: '"/"', type: 'attr-value' },
+                    { text: '>', type: 'tag-close' },
+                    { text: 'Home', type: 'content' },
+                    { text: '</', type: 'tag-open' },
+                    { text: 'a', type: 'tag-name' },
+                    { text: '>', type: 'tag-close' },
+                    { text: '\n  ', type: 'content' },
+                    { text: '</', type: 'tag-open' },
+                    { input: true, answer: 'nav', id: 'tag2' },
+                    { text: '>', type: 'tag-close' },
+                    { text: '\n', type: 'content' },
+                    { text: '</', type: 'tag-open' },
+                    { text: 'header', type: 'tag-name' },
+                    { text: '>', type: 'tag-close' }
+                ],
+                hint: "This 3-letter element is short for 'navigation'. It contains links to other pages or sections.",
+                success: "The <nav> element helps screen readers and search engines identify navigation!",
+                tags: ["nav", "header", "a", "menu"]
+            },
+            {
+                id: 3,
+                title: "Main Content",
+                instruction: "The <code>&lt;main&gt;</code> element represents the dominant content of the document. There should only be one visible <main> per page, and it shouldn't be nested inside other semantic elements.",
+                preview: `
+                    <div class="preview-element" data-tag="header">Site Header</div>
+                    <div class="preview-element unknown" data-tag="???">
+                        <p><strong>This is the primary content area</strong></p>
+                        <p>Articles, products, or whatever the page is about...</p>
+                    </div>
+                    <div class="preview-element" data-tag="footer">Site Footer</div>
+                `,
+                code: [
+                    { text: '<', type: 'tag-open' },
+                    { text: 'header', type: 'tag-name' },
+                    { text: '>', type: 'tag-close' },
+                    { text: '...', type: 'content' },
+                    { text: '</', type: 'tag-open' },
+                    { text: 'header', type: 'tag-name' },
+                    { text: '>', type: 'tag-close' },
+                    { text: '\n\n', type: 'content' },
+                    { text: '<', type: 'tag-open' },
+                    { input: true, answer: 'main', id: 'tag1' },
+                    { text: '>', type: 'tag-close' },
+                    { text: '\n  ', type: 'content' },
+                    { text: '<', type: 'tag-open' },
+                    { text: 'h1', type: 'tag-name' },
+                    { text: '>', type: 'tag-close' },
+                    { text: 'Page Title', type: 'content' },
+                    { text: '</', type: 'tag-open' },
+                    { text: 'h1', type: 'tag-name' },
+                    { text: '>', type: 'tag-close' },
+                    { text: '\n  ', type: 'content' },
+                    { text: '<', type: 'tag-open' },
+                    { text: 'p', type: 'tag-name' },
+                    { text: '>', type: 'tag-close' },
+                    { text: 'Content here...', type: 'content' },
+                    { text: '</', type: 'tag-open' },
+                    { text: 'p', type: 'tag-name' },
+                    { text: '>', type: 'tag-close' },
+                    { text: '\n', type: 'content' },
+                    { text: '</', type: 'tag-open' },
+                    { input: true, answer: 'main', id: 'tag2' },
+                    { text: '>', type: 'tag-close' },
+                    { text: '\n\n', type: 'content' },
+                    { text: '<', type: 'tag-open' },
+                    { text: 'footer', type: 'tag-name' },
+                    { text: '>', type: 'tag-close' },
+                    { text: '...', type: 'content' },
+                    { text: '</', type: 'tag-open' },
+                    { text: 'footer', type: 'tag-name' },
+                    { text: '>', type: 'tag-close' }
+                ],
+                hint: "This 4-letter element contains the primary, unique content of your page. It's the 'main' attraction!",
+                success: "The <main> element helps assistive technologies skip to the primary content!",
+                tags: ["main", "header", "footer", "body"]
+            },
+            {
+                id: 4,
+                title: "Article Element",
+                instruction: "The <code>&lt;article&gt;</code> element represents a self-contained composition that could be distributed independently - like a blog post, news story, or forum post.",
+                preview: `
+                    <div class="preview-element" data-tag="main">
+                        <div class="preview-element unknown" data-tag="???">
+                            <strong>How to Grow Tomatoes</strong>
+                            <p style="font-size:0.8em;color:#666;">Posted on May 15, 2024</p>
+                            <p>Tomatoes need plenty of sunlight...</p>
+                        </div>
+                    </div>
+                `,
+                code: [
+                    { text: '<', type: 'tag-open' },
+                    { text: 'main', type: 'tag-name' },
+                    { text: '>', type: 'tag-close' },
+                    { text: '\n  ', type: 'content' },
+                    { text: '<', type: 'tag-open' },
+                    { input: true, answer: 'article', id: 'tag1' },
+                    { text: '>', type: 'tag-close' },
+                    { text: '\n    ', type: 'content' },
+                    { text: '<', type: 'tag-open' },
+                    { text: 'h2', type: 'tag-name' },
+                    { text: '>', type: 'tag-close' },
+                    { text: 'How to Grow Tomatoes', type: 'content' },
+                    { text: '</', type: 'tag-open' },
+                    { text: 'h2', type: 'tag-name' },
+                    { text: '>', type: 'tag-close' },
+                    { text: '\n    ', type: 'content' },
+                    { text: '<', type: 'tag-open' },
+                    { text: 'p', type: 'tag-name' },
+                    { text: '>', type: 'tag-close' },
+                    { text: 'Tomatoes need...', type: 'content' },
+                    { text: '</', type: 'tag-open' },
+                    { text: 'p', type: 'tag-name' },
+                    { text: '>', type: 'tag-close' },
+                    { text: '\n  ', type: 'content' },
+                    { text: '</', type: 'tag-open' },
+                    { input: true, answer: 'article', id: 'tag2' },
+                    { text: '>', type: 'tag-close' },
+                    { text: '\n', type: 'content' },
+                    { text: '</', type: 'tag-open' },
+                    { text: 'main', type: 'tag-name' },
+                    { text: '>', type: 'tag-close' }
+                ],
+                hint: "Think of a newspaper or blog - each story or post is an independent piece that could stand alone. It's 7 letters long.",
+                success: "The <article> element is perfect for blog posts, news articles, and forum posts!",
+                tags: ["article", "section", "div", "post"]
+            },
+            {
+                id: 5,
+                title: "Section Element",
+                instruction: "The <code>&lt;section&gt;</code> element represents a thematic grouping of content, typically with a heading. Use it to divide content into logical parts.",
+                preview: `
+                    <div class="preview-element" data-tag="article">
+                        <strong>Complete Guide to Gardening</strong>
+                        <div class="preview-element unknown" data-tag="???">
+                            <strong>Chapter 1: Soil Preparation</strong>
+                            <p>Good soil is the foundation...</p>
+                        </div>
+                        <div class="preview-element unknown" data-tag="???">
+                            <strong>Chapter 2: Choosing Plants</strong>
+                            <p>Select plants for your climate...</p>
+                        </div>
+                    </div>
+                `,
+                code: [
+                    { text: '<', type: 'tag-open' },
+                    { text: 'article', type: 'tag-name' },
+                    { text: '>', type: 'tag-close' },
+                    { text: '\n  ', type: 'content' },
+                    { text: '<', type: 'tag-open' },
+                    { text: 'h1', type: 'tag-name' },
+                    { text: '>', type: 'tag-close' },
+                    { text: 'Complete Guide', type: 'content' },
+                    { text: '</', type: 'tag-open' },
+                    { text: 'h1', type: 'tag-name' },
+                    { text: '>', type: 'tag-close' },
+                    { text: '\n  \n  ', type: 'content' },
+                    { text: '<', type: 'tag-open' },
+                    { input: true, answer: 'section', id: 'tag1' },
+                    { text: '>', type: 'tag-close' },
+                    { text: '\n    ', type: 'content' },
+                    { text: '<', type: 'tag-open' },
+                    { text: 'h2', type: 'tag-name' },
+                    { text: '>', type: 'tag-close' },
+                    { text: 'Chapter 1', type: 'content' },
+                    { text: '</', type: 'tag-open' },
+                    { text: 'h2', type: 'tag-name' },
+                    { text: '>', type: 'tag-close' },
+                    { text: '\n  ', type: 'content' },
+                    { text: '</', type: 'tag-open' },
+                    { input: true, answer: 'section', id: 'tag2' },
+                    { text: '>', type: 'tag-close' },
+                    { text: '\n', type: 'content' },
+                    { text: '</', type: 'tag-open' },
+                    { text: 'article', type: 'tag-name' },
+                    { text: '>', type: 'tag-close' }
+                ],
+                hint: "This element groups related content together, like chapters in a book. It's 7 letters and starts with 's'.",
+                success: "The <section> element helps organize content into logical, thematic groups!",
+                tags: ["section", "article", "div", "chapter"]
+            },
+            {
+                id: 6,
+                title: "Aside Element",
+                instruction: "The <code>&lt;aside&gt;</code> element represents content tangentially related to the main content - like sidebars, pull quotes, or advertising.",
+                preview: `
+                    <div class="preview-element" data-tag="article">
+                        <strong>Main Article Content</strong>
+                        <p>The primary information goes here...</p>
+                        <div class="preview-element unknown" data-tag="???" style="background:#e3f2fd;">
+                            <strong>Related Links</strong>
+                            <p>- More about this topic</p>
+                            <p>- See also...</p>
+                        </div>
+                    </div>
+                `,
+                code: [
+                    { text: '<', type: 'tag-open' },
+                    { text: 'article', type: 'tag-name' },
+                    { text: '>', type: 'tag-close' },
+                    { text: '\n  ', type: 'content' },
+                    { text: '<', type: 'tag-open' },
+                    { text: 'h1', type: 'tag-name' },
+                    { text: '>', type: 'tag-close' },
+                    { text: 'Article Title', type: 'content' },
+                    { text: '</', type: 'tag-open' },
+                    { text: 'h1', type: 'tag-name' },
+                    { text: '>', type: 'tag-close' },
+                    { text: '\n  ', type: 'content' },
+                    { text: '<', type: 'tag-open' },
+                    { text: 'p', type: 'tag-name' },
+                    { text: '>', type: 'tag-close' },
+                    { text: 'Main content...', type: 'content' },
+                    { text: '</', type: 'tag-open' },
+                    { text: 'p', type: 'tag-name' },
+                    { text: '>', type: 'tag-close' },
+                    { text: '\n  \n  ', type: 'content' },
+                    { text: '<', type: 'tag-open' },
+                    { input: true, answer: 'aside', id: 'tag1' },
+                    { text: '>', type: 'tag-close' },
+                    { text: '\n    ', type: 'content' },
+                    { text: '<', type: 'tag-open' },
+                    { text: 'h3', type: 'tag-name' },
+                    { text: '>', type: 'tag-close' },
+                    { text: 'Related Links', type: 'content' },
+                    { text: '</', type: 'tag-open' },
+                    { text: 'h3', type: 'tag-name' },
+                    { text: '>', type: 'tag-close' },
+                    { text: '\n  ', type: 'content' },
+                    { text: '</', type: 'tag-open' },
+                    { input: true, answer: 'aside', id: 'tag2' },
+                    { text: '>', type: 'tag-close' },
+                    { text: '\n', type: 'content' },
+                    { text: '</', type: 'tag-open' },
+                    { text: 'article', type: 'tag-name' },
+                    { text: '>', type: 'tag-close' }
+                ],
+                hint: "This element is for content that's 'to the side' of the main content - like a sidebar. It's 5 letters.",
+                success: "The <aside> element is ideal for sidebars, pull quotes, and related content!",
+                tags: ["aside", "sidebar", "div", "section"]
+            },
+            {
+                id: 7,
+                title: "Footer Element",
+                instruction: "The <code>&lt;footer&gt;</code> element represents a footer for its nearest sectioning content or root element. It typically contains author info, copyright, or related links.",
+                preview: `
+                    <div class="preview-element" data-tag="body">
+                        <div class="preview-element" data-tag="main">Main content...</div>
+                        <div class="preview-element unknown" data-tag="???">
+                            <p>&copy; 2024 My Company</p>
+                            <p>Privacy Policy | Terms of Service</p>
+                        </div>
+                    </div>
+                `,
+                code: [
+                    { text: '<', type: 'tag-open' },
+                    { text: 'main', type: 'tag-name' },
+                    { text: '>', type: 'tag-close' },
+                    { text: '...', type: 'content' },
+                    { text: '</', type: 'tag-open' },
+                    { text: 'main', type: 'tag-name' },
+                    { text: '>', type: 'tag-close' },
+                    { text: '\n\n', type: 'content' },
+                    { text: '<', type: 'tag-open' },
+                    { input: true, answer: 'footer', id: 'tag1' },
+                    { text: '>', type: 'tag-close' },
+                    { text: '\n  ', type: 'content' },
+                    { text: '<', type: 'tag-open' },
+                    { text: 'p', type: 'tag-name' },
+                    { text: '>', type: 'tag-close' },
+                    { text: '&copy; 2024 My Company', type: 'content' },
+                    { text: '</', type: 'tag-open' },
+                    { text: 'p', type: 'tag-name' },
+                    { text: '>', type: 'tag-close' },
+                    { text: '\n  ', type: 'content' },
+                    { text: '<', type: 'tag-open' },
+                    { text: 'nav', type: 'tag-name' },
+                    { text: '>', type: 'tag-close' },
+                    { text: '...', type: 'content' },
+                    { text: '</', type: 'tag-open' },
+                    { text: 'nav', type: 'tag-name' },
+                    { text: '>', type: 'tag-close' },
+                    { text: '\n', type: 'content' },
+                    { text: '</', type: 'tag-open' },
+                    { input: true, answer: 'footer', id: 'tag2' },
+                    { text: '>', type: 'tag-close' }
+                ],
+                hint: "This element goes at the bottom of pages or sections, containing copyright and links. It's the opposite of 'header'.",
+                success: "The <footer> element is perfect for copyright info, contact details, and site links!",
+                tags: ["footer", "header", "bottom", "end"]
+            },
+            {
+                id: 8,
+                title: "Figure and Figcaption",
+                instruction: "The <code>&lt;figure&gt;</code> element represents self-contained content like images or diagrams. Use <code>&lt;figcaption&gt;</code> inside it to provide a caption.",
+                preview: `
+                    <div class="preview-element" data-tag="article">
+                        <p>Here's a photo from my garden:</p>
+                        <div class="preview-element unknown" data-tag="???">
+                            <div style="background:#ddd;padding:20px;text-align:center;">[Image: Beautiful roses]</div>
+                            <div class="preview-element unknown" data-tag="???" style="font-style:italic;">
+                                Red roses in full bloom - June 2024
+                            </div>
+                        </div>
+                    </div>
+                `,
+                code: [
+                    { text: '<', type: 'tag-open' },
+                    { input: true, answer: 'figure', id: 'tag1' },
+                    { text: '>', type: 'tag-close' },
+                    { text: '\n  ', type: 'content' },
+                    { text: '<', type: 'tag-open' },
+                    { text: 'img', type: 'tag-name' },
+                    { text: ' ', type: 'content' },
+                    { text: 'src', type: 'attr-name' },
+                    { text: '=', type: 'content' },
+                    { text: '"roses.jpg"', type: 'attr-value' },
+                    { text: ' ', type: 'content' },
+                    { text: 'alt', type: 'attr-name' },
+                    { text: '=', type: 'content' },
+                    { text: '"Red roses"', type: 'attr-value' },
+                    { text: '>', type: 'tag-close' },
+                    { text: '\n  ', type: 'content' },
+                    { text: '<', type: 'tag-open' },
+                    { input: true, answer: 'figcaption', id: 'tag2' },
+                    { text: '>', type: 'tag-close' },
+                    { text: '\n    Red roses - June 2024\n  ', type: 'content' },
+                    { text: '</', type: 'tag-open' },
+                    { input: true, answer: 'figcaption', id: 'tag3' },
+                    { text: '>', type: 'tag-close' },
+                    { text: '\n', type: 'content' },
+                    { text: '</', type: 'tag-open' },
+                    { input: true, answer: 'figure', id: 'tag4' },
+                    { text: '>', type: 'tag-close' }
+                ],
+                hint: "The container element is 6 letters and relates to illustrations. The caption element combines that word with 'caption'.",
+                success: "The <figure> and <figcaption> elements provide meaningful context for images and diagrams!",
+                tags: ["figure", "figcaption", "img", "caption"]
+            },
+            {
+                id: 9,
+                title: "Time Element",
+                instruction: "The <code>&lt;time&gt;</code> element represents a specific time or date. Use the datetime attribute to provide a machine-readable format.",
+                preview: `
+                    <div class="preview-element" data-tag="article">
+                        <strong>Garden Update</strong>
+                        <p>Posted on <span class="preview-element unknown" data-tag="???" style="display:inline;padding:2px 8px;">March 15, 2024</span></p>
+                        <p>The spring planting has begun!</p>
+                    </div>
+                `,
+                code: [
+                    { text: '<', type: 'tag-open' },
+                    { text: 'article', type: 'tag-name' },
+                    { text: '>', type: 'tag-close' },
+                    { text: '\n  ', type: 'content' },
+                    { text: '<', type: 'tag-open' },
+                    { text: 'h2', type: 'tag-name' },
+                    { text: '>', type: 'tag-close' },
+                    { text: 'Garden Update', type: 'content' },
+                    { text: '</', type: 'tag-open' },
+                    { text: 'h2', type: 'tag-name' },
+                    { text: '>', type: 'tag-close' },
+                    { text: '\n  ', type: 'content' },
+                    { text: '<', type: 'tag-open' },
+                    { text: 'p', type: 'tag-name' },
+                    { text: '>', type: 'tag-close' },
+                    { text: 'Posted on ', type: 'content' },
+                    { text: '<', type: 'tag-open' },
+                    { input: true, answer: 'time', id: 'tag1' },
+                    { text: ' ', type: 'content' },
+                    { text: 'datetime', type: 'attr-name' },
+                    { text: '=', type: 'content' },
+                    { text: '"2024-03-15"', type: 'attr-value' },
+                    { text: '>', type: 'tag-close' },
+                    { text: '\n    March 15, 2024\n  ', type: 'content' },
+                    { text: '</', type: 'tag-open' },
+                    { input: true, answer: 'time', id: 'tag2' },
+                    { text: '>', type: 'tag-close' },
+                    { text: '</', type: 'tag-open' },
+                    { text: 'p', type: 'tag-name' },
+                    { text: '>', type: 'tag-close' },
+                    { text: '\n', type: 'content' },
+                    { text: '</', type: 'tag-open' },
+                    { text: 'article', type: 'tag-name' },
+                    { text: '>', type: 'tag-close' }
+                ],
+                hint: "This 4-letter element is exactly what it sounds like - it represents dates and times!",
+                success: "The <time> element helps search engines and assistive tech understand dates and times!",
+                tags: ["time", "date", "datetime", "span"]
+            },
+            {
+                id: 10,
+                title: "Address Element",
+                instruction: "The <code>&lt;address&gt;</code> element provides contact information for the author or owner of a document or article.",
+                preview: `
+                    <div class="preview-element" data-tag="article">
+                        <strong>About the Author</strong>
+                        <div class="preview-element unknown" data-tag="???">
+                            <p>Written by Jane Smith</p>
+                            <p>Email: jane@garden.com</p>
+                            <p>123 Garden Lane, Plantville</p>
+                        </div>
+                    </div>
+                `,
+                code: [
+                    { text: '<', type: 'tag-open' },
+                    { text: 'article', type: 'tag-name' },
+                    { text: '>', type: 'tag-close' },
+                    { text: '\n  ', type: 'content' },
+                    { text: '<', type: 'tag-open' },
+                    { text: 'h2', type: 'tag-name' },
+                    { text: '>', type: 'tag-close' },
+                    { text: 'About the Author', type: 'content' },
+                    { text: '</', type: 'tag-open' },
+                    { text: 'h2', type: 'tag-name' },
+                    { text: '>', type: 'tag-close' },
+                    { text: '\n  ', type: 'content' },
+                    { text: '<', type: 'tag-open' },
+                    { input: true, answer: 'address', id: 'tag1' },
+                    { text: '>', type: 'tag-close' },
+                    { text: '\n    ', type: 'content' },
+                    { text: '<', type: 'tag-open' },
+                    { text: 'p', type: 'tag-name' },
+                    { text: '>', type: 'tag-close' },
+                    { text: 'Written by Jane Smith', type: 'content' },
+                    { text: '</', type: 'tag-open' },
+                    { text: 'p', type: 'tag-name' },
+                    { text: '>', type: 'tag-close' },
+                    { text: '\n    ', type: 'content' },
+                    { text: '<', type: 'tag-open' },
+                    { text: 'a', type: 'tag-name' },
+                    { text: ' ', type: 'content' },
+                    { text: 'href', type: 'attr-name' },
+                    { text: '=', type: 'content' },
+                    { text: '"mailto:jane@garden.com"', type: 'attr-value' },
+                    { text: '>', type: 'tag-close' },
+                    { text: 'Email', type: 'content' },
+                    { text: '</', type: 'tag-open' },
+                    { text: 'a', type: 'tag-name' },
+                    { text: '>', type: 'tag-close' },
+                    { text: '\n  ', type: 'content' },
+                    { text: '</', type: 'tag-open' },
+                    { input: true, answer: 'address', id: 'tag2' },
+                    { text: '>', type: 'tag-close' },
+                    { text: '\n', type: 'content' },
+                    { text: '</', type: 'tag-open' },
+                    { text: 'article', type: 'tag-name' },
+                    { text: '>', type: 'tag-close' }
+                ],
+                hint: "This 7-letter element is used for contact information - not just physical addresses, but emails too!",
+                success: "The <address> element properly marks up contact information for people or organizations!",
+                tags: ["address", "contact", "footer", "div"]
+            },
+            {
+                id: 11,
+                title: "Blockquote and Cite",
+                instruction: "The <code>&lt;blockquote&gt;</code> element represents a quotation from another source. Use <code>&lt;cite&gt;</code> to reference the source title.",
+                preview: `
+                    <div class="preview-element" data-tag="article">
+                        <p>A famous gardener once said:</p>
+                        <div class="preview-element unknown" data-tag="???" style="border-left:3px solid #666;padding-left:1rem;margin:0.5rem 0;">
+                            <p>"To plant a garden is to believe in tomorrow."</p>
+                            <p>- <span class="preview-element unknown" data-tag="???" style="display:inline;padding:2px 8px;font-style:italic;">Audrey Hepburn</span></p>
+                        </div>
+                    </div>
+                `,
+                code: [
+                    { text: '<', type: 'tag-open' },
+                    { input: true, answer: 'blockquote', id: 'tag1' },
+                    { text: '>', type: 'tag-close' },
+                    { text: '\n  ', type: 'content' },
+                    { text: '<', type: 'tag-open' },
+                    { text: 'p', type: 'tag-name' },
+                    { text: '>', type: 'tag-close' },
+                    { text: '"To plant a garden is to\n  believe in tomorrow."', type: 'content' },
+                    { text: '</', type: 'tag-open' },
+                    { text: 'p', type: 'tag-name' },
+                    { text: '>', type: 'tag-close' },
+                    { text: '\n  ', type: 'content' },
+                    { text: '<', type: 'tag-open' },
+                    { text: 'footer', type: 'tag-name' },
+                    { text: '>', type: 'tag-close' },
+                    { text: '- ', type: 'content' },
+                    { text: '<', type: 'tag-open' },
+                    { input: true, answer: 'cite', id: 'tag2' },
+                    { text: '>', type: 'tag-close' },
+                    { text: 'Audrey Hepburn', type: 'content' },
+                    { text: '</', type: 'tag-open' },
+                    { input: true, answer: 'cite', id: 'tag3' },
+                    { text: '>', type: 'tag-close' },
+                    { text: '</', type: 'tag-open' },
+                    { text: 'footer', type: 'tag-name' },
+                    { text: '>', type: 'tag-close' },
+                    { text: '\n', type: 'content' },
+                    { text: '</', type: 'tag-open' },
+                    { input: true, answer: 'blockquote', id: 'tag4' },
+                    { text: '>', type: 'tag-close' }
+                ],
+                hint: "The quotation element is 'block' + 'quote'. The source reference is a 4-letter word meaning 'to reference'.",
+                success: "The <blockquote> and <cite> elements properly attribute quotations to their sources!",
+                tags: ["blockquote", "cite", "quote", "q"]
+            },
+            {
+                id: 12,
+                title: "Full Page Structure",
+                instruction: "Now let's put it all together! Create a complete semantic page structure with header, nav, main, article, and footer.",
+                preview: `
+                    <div class="preview-element unknown" data-tag="???">
+                        <strong>Garden Blog</strong>
+                        <div class="preview-element unknown" data-tag="???" style="display:inline-block;">Home | Posts</div>
+                    </div>
+                    <div class="preview-element unknown" data-tag="???">
+                        <div class="preview-element unknown" data-tag="???">
+                            <strong>My First Post</strong>
+                            <p>Content here...</p>
+                        </div>
+                    </div>
+                    <div class="preview-element unknown" data-tag="???">
+                        <p>&copy; 2024</p>
+                    </div>
+                `,
+                code: [
+                    { text: '<', type: 'tag-open' },
+                    { input: true, answer: 'header', id: 'tag1' },
+                    { text: '>', type: 'tag-close' },
+                    { text: '\n  ', type: 'content' },
+                    { text: '<', type: 'tag-open' },
+                    { text: 'h1', type: 'tag-name' },
+                    { text: '>', type: 'tag-close' },
+                    { text: 'Garden Blog', type: 'content' },
+                    { text: '</', type: 'tag-open' },
+                    { text: 'h1', type: 'tag-name' },
+                    { text: '>', type: 'tag-close' },
+                    { text: '\n  ', type: 'content' },
+                    { text: '<', type: 'tag-open' },
+                    { input: true, answer: 'nav', id: 'tag2' },
+                    { text: '>', type: 'tag-close' },
+                    { text: '...', type: 'content' },
+                    { text: '</', type: 'tag-open' },
+                    { input: true, answer: 'nav', id: 'tag3' },
+                    { text: '>', type: 'tag-close' },
+                    { text: '\n', type: 'content' },
+                    { text: '</', type: 'tag-open' },
+                    { input: true, answer: 'header', id: 'tag4' },
+                    { text: '>', type: 'tag-close' },
+                    { text: '\n\n', type: 'content' },
+                    { text: '<', type: 'tag-open' },
+                    { input: true, answer: 'main', id: 'tag5' },
+                    { text: '>', type: 'tag-close' },
+                    { text: '\n  ', type: 'content' },
+                    { text: '<', type: 'tag-open' },
+                    { input: true, answer: 'article', id: 'tag6' },
+                    { text: '>', type: 'tag-close' },
+                    { text: '\n    ', type: 'content' },
+                    { text: '<', type: 'tag-open' },
+                    { text: 'h2', type: 'tag-name' },
+                    { text: '>', type: 'tag-close' },
+                    { text: 'My First Post', type: 'content' },
+                    { text: '</', type: 'tag-open' },
+                    { text: 'h2', type: 'tag-name' },
+                    { text: '>', type: 'tag-close' },
+                    { text: '\n    ', type: 'content' },
+                    { text: '<', type: 'tag-open' },
+                    { text: 'p', type: 'tag-name' },
+                    { text: '>', type: 'tag-close' },
+                    { text: 'Content...', type: 'content' },
+                    { text: '</', type: 'tag-open' },
+                    { text: 'p', type: 'tag-name' },
+                    { text: '>', type: 'tag-close' },
+                    { text: '\n  ', type: 'content' },
+                    { text: '</', type: 'tag-open' },
+                    { input: true, answer: 'article', id: 'tag7' },
+                    { text: '>', type: 'tag-close' },
+                    { text: '\n', type: 'content' },
+                    { text: '</', type: 'tag-open' },
+                    { input: true, answer: 'main', id: 'tag8' },
+                    { text: '>', type: 'tag-close' },
+                    { text: '\n\n', type: 'content' },
+                    { text: '<', type: 'tag-open' },
+                    { input: true, answer: 'footer', id: 'tag9' },
+                    { text: '>', type: 'tag-close' },
+                    { text: '\n  ', type: 'content' },
+                    { text: '<', type: 'tag-open' },
+                    { text: 'p', type: 'tag-name' },
+                    { text: '>', type: 'tag-close' },
+                    { text: '&copy; 2024', type: 'content' },
+                    { text: '</', type: 'tag-open' },
+                    { text: 'p', type: 'tag-name' },
+                    { text: '>', type: 'tag-close' },
+                    { text: '\n', type: 'content' },
+                    { text: '</', type: 'tag-open' },
+                    { input: true, answer: 'footer', id: 'tag10' },
+                    { text: '>', type: 'tag-close' }
+                ],
+                hint: "Use everything you've learned: header (with nav inside), main (with article inside), and footer!",
+                success: "You've mastered semantic HTML structure! Your pages will be accessible and meaningful!",
+                tags: ["header", "nav", "main", "article", "footer"]
+            }
+        ];
+
+        let currentLevel = 0;
+        let completedLevels = new Set();
+        let inputAnswers = {};
+
+        function init() {
+            document.getElementById('totalLevels').textContent = levels.length;
+            renderLevelNav();
+            loadLevel(0);
+        }
+
+        function renderLevelNav() {
+            const nav = document.getElementById('levelNav');
+            nav.innerHTML = '';
+            levels.forEach((level, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'level-btn';
+                btn.textContent = index + 1;
+                if (index === currentLevel) btn.classList.add('active');
+                if (completedLevels.has(index)) btn.classList.add('completed');
+                btn.onclick = () => loadLevel(index);
+                nav.appendChild(btn);
+            });
+        }
+
+        function loadLevel(index) {
+            currentLevel = index;
+            const level = levels[index];
+            inputAnswers = {};
+
+            document.getElementById('currentLevel').textContent = index + 1;
+            document.getElementById('instructionTitle').textContent = level.title;
+            document.getElementById('instructionText').innerHTML = level.instruction;
+            document.getElementById('previewArea').innerHTML = level.preview;
+            document.getElementById('hintText').textContent = level.hint;
+            document.getElementById('hintBox').classList.remove('visible');
+            document.getElementById('successMessage').classList.remove('visible');
+            document.getElementById('successText').textContent = level.success;
+            document.getElementById('checkBtn').style.display = 'inline-block';
+            document.getElementById('nextBtn').style.display = 'none';
+
+            document.getElementById('tagList').innerHTML = level.tags
+                .map(tag => `<code>&lt;${tag}&gt;</code>`)
+                .join(' ');
+
+            renderCodeEditor(level);
+            renderLevelNav();
+            updateProgress();
+        }
+
+        function renderCodeEditor(level) {
+            const editor = document.getElementById('codeEditor');
+            editor.innerHTML = '';
+
+            let html = '';
+            level.code.forEach(part => {
+                if (part.input) {
+                    html += `<input type="text" class="code-input" id="${part.id}" data-answer="${part.answer}" placeholder="???" autocomplete="off" spellcheck="false">`;
+                } else if (part.text) {
+                    const escapedText = part.text
+                        .replace(/&/g, '&amp;')
+                        .replace(/</g, '&lt;')
+                        .replace(/>/g, '&gt;')
+                        .replace(/\n/g, '<br>');
+                    html += `<span class="${part.type || ''}">${escapedText}</span>`;
+                }
+            });
+
+            editor.innerHTML = html;
+
+            editor.querySelectorAll('.code-input').forEach(input => {
+                input.addEventListener('input', (e) => {
+                    inputAnswers[e.target.id] = e.target.value.toLowerCase().trim();
+                    e.target.classList.remove('correct', 'incorrect');
+                });
+                input.addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter') {
+                        checkAnswer();
+                    }
+                });
+            });
+
+            const firstInput = editor.querySelector('.code-input');
+            if (firstInput) firstInput.focus();
+        }
+
+        function checkAnswer() {
+            const level = levels[currentLevel];
+            const inputs = document.querySelectorAll('.code-input');
+            let allCorrect = true;
+
+            inputs.forEach(input => {
+                const userAnswer = input.value.toLowerCase().trim();
+                const correctAnswer = input.dataset.answer;
+
+                if (userAnswer === correctAnswer) {
+                    input.classList.remove('incorrect');
+                    input.classList.add('correct');
+                } else {
+                    input.classList.remove('correct');
+                    input.classList.add('incorrect');
+                    allCorrect = false;
+                }
+            });
+
+            if (allCorrect) {
+                completedLevels.add(currentLevel);
+                document.getElementById('successMessage').classList.add('visible');
+                document.getElementById('checkBtn').style.display = 'none';
+                document.getElementById('nextBtn').style.display = 'inline-block';
+                renderLevelNav();
+                updateProgress();
+
+                updatePreviewCorrect();
+
+                if (completedLevels.size === levels.length) {
+                    setTimeout(() => {
+                        document.getElementById('completionModal').classList.add('visible');
+                    }, 1000);
+                }
+            }
+        }
+
+        function updatePreviewCorrect() {
+            const unknowns = document.querySelectorAll('.preview-element.unknown');
+            unknowns.forEach(el => {
+                el.classList.remove('unknown');
+            });
+        }
+
+        function showHint() {
+            document.getElementById('hintBox').classList.add('visible');
+        }
+
+        function resetLevel() {
+            loadLevel(currentLevel);
+        }
+
+        function nextLevel() {
+            if (currentLevel < levels.length - 1) {
+                loadLevel(currentLevel + 1);
+            }
+        }
+
+        function updateProgress() {
+            const percent = (completedLevels.size / levels.length) * 100;
+            document.getElementById('progressFill').style.width = percent + '%';
+        }
+
+        function restartGame() {
+            completedLevels.clear();
+            document.getElementById('completionModal').classList.remove('visible');
+            loadLevel(0);
+        }
+
+        init();
+    </script>
+</body>
+</html>
